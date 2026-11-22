@@ -60,6 +60,7 @@ Route::middleware(IdentityAuth::using('no-domain'))->get("foo", fn() => "bar");
 
 - `IDENTITY_BASE_URL` - Identity service URL (default: `https://auth.mostbyte.uz`)
 - `LOCAL_DEVELOPMENT` - Set `true` for mock responses. **Defaults to `false`** (since 4.3.3) because `true` accepts any token as superUser — opt in locally only, never in a deployed `.env`.
+- `IDENTITY_RESTRICTED_ROLES` - Comma-separated role names denied by default (`courier`). Such a user gets 403 `role_restricted` from `Guard` and `IdentityAuth` unless the route has `identity.allow:<role>` (`src/Middleware/AllowRoles.php`, check in `src/RoleRestriction.php`; reads both the request attribute and the route middleware list, so order vs auth does not matter).
 
 ### Local Development Mode
 
