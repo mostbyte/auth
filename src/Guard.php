@@ -5,6 +5,7 @@ namespace Mostbyte\Auth;
 use Mostbyte\Auth\Exceptions\InvalidTokenException;
 use Illuminate\Contracts\Auth\Factory;
 use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Exceptions\HttpResponseException;
 use Illuminate\Http\Request;
 use Mostbyte\Auth\Traits\LoginUser;
 
@@ -32,6 +33,11 @@ class Guard
             report($e);
 
             return null;
+        }
+
+        // роль из restricted_roles без разрешения маршрута: 403, а не 401 (токен действителен)
+        if (!RoleRestriction::allows($request, $attributes)) {
+            throw new HttpResponseException(RoleRestriction::response());
         }
 
         return $this->getUser($attributes);
