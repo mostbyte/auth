@@ -7,6 +7,7 @@ use Illuminate\Contracts\Auth\Factory;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\ServiceProvider;
+use Mostbyte\Auth\Middleware\AllowRoles;
 use Mostbyte\Auth\Models\User;
 
 class AuthServiceProvider extends ServiceProvider
@@ -26,7 +27,7 @@ class AuthServiceProvider extends ServiceProvider
             ], config('auth.guards.identity', [])),
         ]);
 
-        if ($this->app->configurationIsCached()) {
+        if (!$this->app->configurationIsCached()) {
             $this->mergeConfigFrom(__DIR__ . "/../config/mostbyte-auth.php", "mostbyte-auth");
         }
 
@@ -56,6 +57,7 @@ class AuthServiceProvider extends ServiceProvider
         }
         $this->configureGuard();
         $this->registerFakeResponse();
+        $this->app['router']->aliasMiddleware('identity.allow', AllowRoles::class);
     }
 
     protected function registerPublishes(): void

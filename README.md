@@ -67,3 +67,32 @@ Route::middleware('identity')->get("foo", function () {
     return "bar";
 });
 ```
+
+### Restricted Roles
+
+Users whose Identity role (`role.name`, case-insensitive) is listed in
+`mostbyte-auth.restricted_roles` (default `['courier']`, env `IDENTITY_RESTRICTED_ROLES`,
+comma-separated, empty disables) are rejected on every route guarded by `auth:identity`
+or `IdentityAuth`:
+
+```json
+HTTP 403
+{"success": false, "message": "role_restricted"}
+```
+
+A route opts in explicitly with the `identity.allow` middleware (alias registered by
+the package). Its position relative to the auth middleware does not matter, so it can
+be set on an inner group while auth is on an outer one:
+
+```php
+use Mostbyte\Auth\Middleware\AllowRoles;
+
+Route::middleware('auth:identity')->group(function () {
+    Route::middleware('identity.allow:courier')->get('/courier/orders', ...);
+    // or AllowRoles::using('courier')
+});
+```
+
+If the service published `config/mostbyte-auth.php` before this option existed, the
+package default `['courier']` applies; add `restricted_roles` there to change it.
+Invalid tokens still get 401; only valid tokens of restricted roles get 403.

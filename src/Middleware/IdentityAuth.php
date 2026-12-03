@@ -12,6 +12,7 @@ use Mostbyte\Auth\Exceptions\InvalidTokenException;
 use Mostbyte\Auth\Models\Company;
 use Mostbyte\Auth\Models\Role;
 use Mostbyte\Auth\Models\User;
+use Mostbyte\Auth\RoleRestriction;
 use Mostbyte\Auth\Traits\LoginUser;
 use Throwable;
 
@@ -38,6 +39,10 @@ class IdentityAuth
 
         try {
             $attributes = $this->prepareAttributesForLogin($token, $args);
+
+            if (!RoleRestriction::allows($request, $attributes)) {
+                return RoleRestriction::response();
+            }
 
             $this->login($attributes, $token);
         } catch (InvalidTokenException $e) {
