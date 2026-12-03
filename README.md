@@ -54,6 +54,7 @@ php artisan vendor:publish --provider="Mostbyte\Auth\AuthServiceProvider"
 |:---------|:------------|:--------|
 | `IDENTITY_BASE_URL` | Identity service URL | `https://auth.mostbyte.uz` |
 | `LOCAL_DEVELOPMENT` | Enable mock responses | `false` |
+| `IDENTITY_RESTRICTED_ROLES` | Comma-separated role names denied by default (empty disables) | `courier` |
 
 > **Warning**
 > `LOCAL_DEVELOPMENT=true` makes every request to the identity service return a fake
@@ -108,6 +109,32 @@ Route::middleware('identity')->get('/foo', function () {
     return 'bar';
 });
 ```
+
+### Restricted Roles
+
+Users whose Identity role (`role.name`, case-insensitive) is listed in
+`mostbyte-auth.restricted_roles` (default `['courier']`) are rejected on every route
+guarded by `auth:identity` or `IdentityAuth`:
+
+```json
+HTTP 403
+{"success": false, "message": "role_restricted"}
+```
+
+A route opts in explicitly with the `identity.allow` middleware (alias registered by
+the package). Its position relative to the auth middleware does not matter, so it can
+be set on an inner group while auth is on an outer one:
+
+```php
+use Mostbyte\Auth\Middleware\AllowRoles;
+
+Route::middleware('auth:identity')->group(function () {
+    Route::middleware('identity.allow:courier')->get('/courier/orders', ...);
+    // or AllowRoles::using('courier')
+});
+```
+
+Invalid tokens still get 401; only valid tokens of restricted roles get 403.
 
 ### Accessing Authenticated User
 

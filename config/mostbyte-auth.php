@@ -67,4 +67,21 @@ return [
     |
      */
     'local_development' => env('LOCAL_DEVELOPMENT', false),
+
+    /*
+    |----------------------------------------------
+    | Restricted roles
+    |----------------------------------------------
+    |
+    | Identity role names (role.name, case-insensitive) that are denied by default.
+    | A user with such a role gets 403 "role_restricted" on every route guarded by
+    | auth:identity or IdentityAuth, unless the route explicitly allows the role:
+    | Route::middleware(['identity.allow:courier', 'auth:identity']).
+    | Override with IDENTITY_RESTRICTED_ROLES (comma-separated, empty to disable).
+    |
+     */
+    'restricted_roles' => array_values(array_filter(array_map(
+        'trim',
+        explode(',', (string)env('IDENTITY_RESTRICTED_ROLES', 'courier'))
+    ))),
 ];
